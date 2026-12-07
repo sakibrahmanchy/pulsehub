@@ -20,4 +20,4 @@ RUN npm run build
 EXPOSE 5900
 
 # Start the application
-CMD ["npm", "run", "start:prod"]
+CMD ["npm", "run", "start:dev"]
