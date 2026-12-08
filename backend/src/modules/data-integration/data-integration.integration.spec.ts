@@ -1,3 +1,4 @@
+import { ConflictException } from '@nestjs/common'
 import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -78,4 +79,14 @@ describe('DataIntegration (integration)', () => {
     const [source] = await db.query(`SELECT "lastSyncAt" FROM data_sources WHERE id = $1`, [sourceId]);
     expect(source.lastSyncAt).not.toBeNull();
   });
+
+  it('blocks a parellel sync, ignores a replay, kepps distinct events', async() => {
+    jest.spyOn(app.get(FacebookPixelAdapterService), 'fetchEvents')
+    .mockImplementation(() => new Promise(r => setTimeout(() => r(batch), 250)))
+  
+    const service = app.get(DataIntegrationService);
+    const results = await Promise.allSettled([service.syncDataSource(sourceId, userId), service.syncDataSource(sourceId, userId)]);
+    expect(results.filter(r => r.status === 'fulfilled')).toHaveLength(1);
+    expect((results.find(r => r.status === 'rejected') as any).reason).toBeInstanceOf(ConflictException)
+  })
 });

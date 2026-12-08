@@ -5,6 +5,7 @@ import { DataEvent } from '../../../entities/data-event.entity';
 import { DataTransformerService } from './data-transformer.service';
 import { SchemaMapperService } from './schema-mapper.service';
 import { DataValidatorService } from './data-validator.service';
+import { IngestionAdapterFactory } from '../adapters/ingestion-adatper.factory';
 
 @Injectable()
 export class EventProcessorService {
@@ -14,24 +15,33 @@ export class EventProcessorService {
     private dataTransformerService: DataTransformerService,
     private schemaMapperService: SchemaMapperService,
     private dataValidatorService: DataValidatorService,
+    private adapterFactory: IngestionAdapterFactory,
   ) {}
 
   async processEvents(events: any[], dataSourceId: string): Promise<DataEvent[]> {
-    const processedEvents: DataEvent[] = [];
+    const rows = new Map<string, DataEvent>();
 
     for (const event of events) {
       try {
-        const processedEvent = await this.processEvent(event, dataSourceId);
-        if (processedEvent) {
-          processedEvents.push(processedEvent);
-        }
+         const row = await this.processEvent(event, dataSourceId);
+         if (row) rows.set(row.externalEventId, row);
       } catch (error) {
-        console.error('Error processing event:', error);
-        // Continue processing other events
+        console.error('Error processing event')
       }
     }
 
-    return processedEvents;
+    if (rows.size === 0) return [];
+
+    const result = await this.dataEventRepository
+    .createQueryBuilder()
+    .insert()
+    .into(DataEvent)
+    .values([...rows.values()])
+    .orIgnore()
+    .returning('*')
+    .execute()
+
+    return result.raw as DataEvent[];
   }
 
   private async processEvent(event: any, dataSourceId: string): Promise<DataEvent | null> {
@@ -75,13 +85,12 @@ export class EventProcessorService {
       const dataEvent = this.dataEventRepository.create({
         dataSourceId,
         eventType,
+        externalEventId: event.externalEventId || this.adapterFactory.getAdapter(sourceType).extractEventId(event),
         eventData: transformedData,
         processedAt: new Date(),
       });
 
-      // Save to database
-      const savedEvent = await this.dataEventRepository.save(dataEvent);
-      return savedEvent;
+      return dataEvent;
 
     } catch (error) {
       console.error('Error processing individual event:', error);

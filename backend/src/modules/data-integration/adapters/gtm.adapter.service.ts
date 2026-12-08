@@ -4,16 +4,18 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import axios from 'axios';
 import { OAuthSession } from '../../../entities/oauth-session.entity';
+import { AdapterParams, IngestionAdapter, SourceType } from './ingestion-adapter.interface';
 
 @Injectable()
-export class GTMAdapterService {
+export class GTMAdapterService implements IngestionAdapter {
+  readonly sourceType: SourceType = 'gtm';
   constructor(
     private configService: ConfigService,
     @InjectRepository(OAuthSession)
     private oauthSessionRepository: Repository<OAuthSession>,
   ) {}
 
-  async testConnection(userId: string): Promise<{ success: boolean; message: string }> {
+  async testConnection({ userId } :AdapterParams): Promise<{ success: boolean; message: string }> {
     try {
       // Get user's stored GTM OAuth session
       const oauthSession = await this.oauthSessionRepository.findOne({
@@ -153,8 +155,9 @@ export class GTMAdapterService {
     }
   }
 
-  async fetchEvents(userId: string, containerid: string): Promise<any[]> {
+  async fetchEvents({ userId, config } :AdapterParams): Promise<any[]> {
     try {
+      const containerid = config.containerid;
       // Get user's stored GTM OAuth session
       const oauthSession = await this.oauthSessionRepository.findOne({
         where: { userId, source: 'gtm', status: 'active' },
@@ -340,11 +343,16 @@ export class GTMAdapterService {
         }
       }
 
-      return events;
+      return events.map(e => ({ ...e, source: this.sourceType, externalEventId: this.extractEventId(e) }));
     } catch (error) {
       console.error('Error fetching GTM events:', (error));
       throw new Error('Failed to fetch GTM events');
     }
+  }
+
+  extractEventId(event: Record<string, any>): string {
+    const d = event.eventData ?? event;
+    return `gtm:${event.evntType}:${d.tagId ?? d.triggerId ?? d.variable}:${d.sessionId}:${d.eventTimestamp}`
   }
 
   async getContainerInfo(userId: string, containerId?: string): Promise<any> {
