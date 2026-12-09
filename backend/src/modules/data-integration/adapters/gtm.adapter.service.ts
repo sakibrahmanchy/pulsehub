@@ -4,16 +4,22 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import axios from 'axios';
 import { OAuthSession } from '../../../entities/oauth-session.entity';
+import {
+  AdapterParams, identityKey, IngestedEvent,
+  IngestionAdapter, RawEvent,
+  SourceType
+} from "./ingestion-adapter.interface";
 
 @Injectable()
-export class GTMAdapterService {
+export class GTMAdapterService implements IngestionAdapter {
+  readonly sourceType: SourceType = 'gtm';
   constructor(
     private configService: ConfigService,
     @InjectRepository(OAuthSession)
     private oauthSessionRepository: Repository<OAuthSession>,
   ) {}
 
-  async testConnection(userId: string): Promise<{ success: boolean; message: string }> {
+  async testConnection({ userId } :AdapterParams): Promise<{ success: boolean; message: string }> {
     try {
       // Get user's stored GTM OAuth session
       const oauthSession = await this.oauthSessionRepository.findOne({
@@ -153,8 +159,9 @@ export class GTMAdapterService {
     }
   }
 
-  async fetchEvents(userId: string, containerid: string): Promise<any[]> {
+  async fetchEvents({ userId, config } :AdapterParams): Promise<IngestedEvent[]> {
     try {
+      const containerid = config?.containerId;
       // Get user's stored GTM OAuth session
       const oauthSession = await this.oauthSessionRepository.findOne({
         where: { userId, source: 'gtm', status: 'active' },
@@ -286,7 +293,7 @@ export class GTMAdapterService {
 
 
       // Transform GTM data into events
-      const events = [];
+      const events: RawEvent[] = [];
 
       // Process tags as events
       if (tagsResponse.data?.tag) {
@@ -340,11 +347,20 @@ export class GTMAdapterService {
         }
       }
 
-      return events;
+      return events.map(event => ({
+        ...event,
+        source: this.sourceType,
+        externalEventId: this.extractEventId(event),
+      }));
     } catch (error) {
       console.error('Error fetching GTM events:', (error));
       throw new Error('Failed to fetch GTM events');
     }
+  }
+
+  extractEventId(event: RawEvent): string {
+    const d = event.eventData;
+    return identityKey('gtm', event.eventType, d.tagId ?? d.triggerId ?? d.variableId, d.fingerprint);
   }
 
   async getContainerInfo(userId: string, containerId?: string): Promise<any> {

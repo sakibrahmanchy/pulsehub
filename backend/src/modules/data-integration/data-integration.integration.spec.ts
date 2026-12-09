@@ -7,6 +7,7 @@ import { DataIntegrationModule } from './data-integration.module';
 import { DataIntegrationService } from './data-integration.service';
 import { EventProcessorService } from './services/event-processor.service';
 import { FacebookPixelAdapterService } from './adapters/facebook-pixel.adapter.service';
+import { IngestionAdapterFactory } from "./adapters/ingestion-adapter.factory";
 
 // Runs against the Docker Compose Postgres and Redis:
 // docker compose exec backend npx jest src/modules/data-integration/data-integration.integration.spec.ts
@@ -78,4 +79,22 @@ describe('DataIntegration (integration)', () => {
     const [source] = await db.query(`SELECT "lastSyncAt" FROM data_sources WHERE id = $1`, [sourceId]);
     expect(source.lastSyncAt).not.toBeNull();
   });
+
+  it('keys a replay teh same and separate actions differently', () => {
+    const factory = app.get(IngestionAdapterFactory);
+    const fb = factory.getAdapter('facebook_pixel');
+    const view = (eventId: string, eventTime: string) =>
+        ({
+          eventType: 'facebook_pixel_event',
+          eventData: {
+            eventId,
+            eventName: 'PageView',
+            eventTime
+          },
+          timetamp: new Date()
+        })
+
+    expect(fb.extractEventId(view('e2', '10:01'))).toBe(fb.extractEventId(view('e2', '10:02')));
+    expect(fb.extractEventId(view('e2', '10:01'))).not.toBe(fb.extractEventId(view('e3', '10:07')));
+  })
 });
