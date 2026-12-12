@@ -4,16 +4,22 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import axios from 'axios';
 import { OAuthSession } from '../../../entities/oauth-session.entity';
+import {
+  AdapterParams,
+  IngestionAdapter, RawEvent,
+  SourceType, uniqueEventId
+} from "@/modules/data-integration/adapters/ingestion-adapter.interface";
 
 @Injectable()
-export class GTMAdapterService {
+export class GTMAdapterService implements IngestionAdapter {
+  readonly sourceType: SourceType = 'gtm';
   constructor(
     private configService: ConfigService,
     @InjectRepository(OAuthSession)
     private oauthSessionRepository: Repository<OAuthSession>,
   ) {}
 
-  async testConnection(userId: string): Promise<{ success: boolean; message: string }> {
+  async testConnection({ userId } :AdapterParams): Promise<{ success: boolean; message: string }> {
     try {
       // Get user's stored GTM OAuth session
       const oauthSession = await this.oauthSessionRepository.findOne({
@@ -153,8 +159,9 @@ export class GTMAdapterService {
     }
   }
 
-  async fetchEvents(userId: string, containerid: string): Promise<any[]> {
+  async fetchEvents({ userId, config } :AdapterParams): Promise<any[]> {
     try {
+      const containerid = config.containerId;
       // Get user's stored GTM OAuth session
       const oauthSession = await this.oauthSessionRepository.findOne({
         where: { userId, source: 'gtm', status: 'active' },
@@ -297,6 +304,7 @@ export class GTMAdapterService {
               tagId: tag.tagId,
               name: tag.name,
               type: tag.type,
+              fingerprint: tag.fingerprint,
               firingTriggerId: tag.firingTriggerId,
               blockingTriggerId: tag.blockingTriggerId,
               liveOnly: tag.liveOnly,
@@ -316,6 +324,7 @@ export class GTMAdapterService {
               triggerId: trigger.triggerId,
               name: trigger.name,
               type: trigger.type,
+              fingerprint: trigger.fingerprint,
               customEventFilter: trigger.customEventFilter,
               filter: trigger.filter,
             },
@@ -333,6 +342,7 @@ export class GTMAdapterService {
               variableId: variable.variableId,
               name: variable.name,
               type: variable.type,
+              fingerprint: variable.fingerprint,
               parameter: variable.parameter,
             },
             timestamp: new Date(),
@@ -340,11 +350,20 @@ export class GTMAdapterService {
         }
       }
 
-      return events;
+      return events.map(event => ({
+        ...event,
+        source: this.sourceType,
+        externalEventId: this.getEventId(event),
+      }));
     } catch (error) {
       console.error('Error fetching GTM events:', (error));
       throw new Error('Failed to fetch GTM events');
     }
+  }
+
+  getEventId(event: RawEvent): string {
+    const d = event.eventData;
+    return uniqueEventId('gtm', event.eventType, d.triggerid ?? d.tagId ?? d.variableId, d.fingerprint);
   }
 
   async getContainerInfo(userId: string, containerId?: string): Promise<any> {

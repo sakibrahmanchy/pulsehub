@@ -1,12 +1,18 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
+import {
+  AdapterParams, IngestedEvent,
+  IngestionAdapter, RawEvent,
+  SourceType, uniqueEventId
+} from "@/modules/data-integration/adapters/ingestion-adapter.interface";
 
 @Injectable()
-export class ShopifyAdapterService {
+export class ShopifyAdapterService implements IngestionAdapter {
+  readonly sourceType: SourceType = 'shopify';
   constructor(private configService: ConfigService) {}
 
-  async testConnection(config: any): Promise<{ success: boolean; message: string }> {
+  async testConnection({ config }:AdapterParams): Promise<{ success: boolean; message: string }> {
     try {
       const { shopDomain, accessToken } = config;
 
@@ -47,10 +53,10 @@ export class ShopifyAdapterService {
     }
   }
 
-  async fetchEvents(config: any): Promise<any[]> {
+  async fetchEvents({ config } :AdapterParams): Promise<IngestedEvent[]> {
     try {
       const { shopDomain, accessToken } = config;
-      const events = [];
+      const events: RawEvent[] = [];
 
       // Fetch recent orders
       const ordersResponse = await axios.get(
@@ -158,11 +164,20 @@ export class ShopifyAdapterService {
         }
       }
 
-      return events;
+      return events.map(event => ({
+        ...event,
+        source: this.sourceType,
+        externalEventId: this.getEventId(event)
+      }));
     } catch (error) {
       console.error('Error fetching Shopify events:', error);
       throw new Error('Failed to fetch Shopify events');
     }
+  }
+
+  getEventId(event: RawEvent): string {
+    const d = event.eventData;
+    return uniqueEventId('shopify', event.eventType, d.customerId ?? d.orderId ?? d.productId, d.updatedAt);
   }
 
   async getShopInfo(config: any): Promise<any> {
