@@ -11,6 +11,8 @@ import { EventProcessorService } from './services/event-processor.service';
 import { CreateDataSourceDto } from './dto/create-data-source.dto';
 import { TestConnectionDto } from './dto/test-connection.dto';
 import { StoreDummyDataDto } from './dto/store-dummy-data.dto';
+import {IngestionAdapter} from "@/modules/data-integration/adapters/ingestion-adapter.interface";
+import {IngestionAdapterFactory} from "@/modules/data-integration/adapters/ingestion-adapter.factory";
 
 @Injectable()
 export class DataIntegrationService {
@@ -24,6 +26,7 @@ export class DataIntegrationService {
     private shopifyAdapterService: ShopifyAdapterService,
     private dataValidatorService: DataValidatorService,
     private eventProcessorService: EventProcessorService,
+    private adapterFactory: IngestionAdapterFactory,
   ) {}
 
   async createDataSource(userId: string, createDataSourceDto: CreateDataSourceDto): Promise<DataSource> {
@@ -91,21 +94,8 @@ export class DataIntegrationService {
         dataSource
     })
     try {
-      let events: any[] = [];
-
-      switch (dataSource.sourceType) {
-        case 'gtm':
-          events = await this.gtmAdapterService.fetchEvents(userId, dataSource?.config?.containerId);
-          break;
-        case 'facebook_pixel':
-          events = await this.facebookPixelAdapterService.fetchEvents(dataSource.config);
-          break;
-        case 'shopify':
-          events = await this.shopifyAdapterService.fetchEvents(dataSource.config);
-          break;
-        default:
-          throw new BadRequestException('Unsupported data source type');
-      }
+      const adapter = this.adapterFactory.getAdpater(dataSource.sourceType);
+      const events = await adapter.fetchEvents({ userId, config: dataSource.config })
 
       // Process and store events
       const processedEvents = await this.eventProcessorService.processEvents(events, dataSource.id);

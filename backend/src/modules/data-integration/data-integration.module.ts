@@ -16,6 +16,7 @@ import { OAuthService } from './services/oauth.service';
 import { DataSource } from '../../entities/data-source.entity';
 import { DataEvent } from '../../entities/data-event.entity';
 import { OAuthSession } from '../../entities/oauth-session.entity';
+import {IngestionAdapterFactory} from "@/modules/data-integration/adapters/ingestion-adapter.factory";
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { OAuthSession } from '../../entities/oauth-session.entity';
     DataTransformerService,
     EventProcessorService,
     OAuthService,
+      IngestionAdapterFactory
   ],
   exports: [DataIntegrationService],
 })

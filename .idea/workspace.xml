@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="ca7781c6-81ec-4a17-b3f8-f7a908e44a2b" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/backend/src/modules/data-integration/adapters/ingestion-adapter.factory.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/src/modules/data-integration/adapters/ingestion-adapter.interface.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/modules/data-integration/adapters/facebook-pixel.adapter.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/modules/data-integration/adapters/facebook-pixel.adapter.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/modules/data-integration/adapters/gtm.adapter.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/modules/data-integration/adapters/gtm.adapter.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/modules/data-integration/adapters/shopify.adapter.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/modules/data-integration/adapters/shopify.adapter.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/modules/data-integration/data-integration.integration.spec.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/modules/data-integration/data-integration.integration.spec.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/modules/data-integration/data-integration.module.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/modules/data-integration/data-integration.module.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/src/modules/data-integration/data-integration.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/modules/data-integration/data-integration.service.ts" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="McpProjectServerCommands">
+    <commands />
+    <urls />
+  </component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="3.374061264804156E-6" />
+      <entry key="MS500" value="0.14969741873101586" />
+      <entry key="S2" value="2.4992699044341946" />
+      <entry key="S5" value="4.957731941588674" />
+      <entry key="S10" value="6.296087455256494" />
+      <entry key="S30" value="8.751265148284531" />
+      <entry key="S60" value="14.794873854250062" />
+      <entry key="M2" value="30.863445750007088" />
+      <entry key="M5" value="74.57337183273137" />
+      <entry key="M10" value="144.62112876812145" />
+      <entry key="M15" value="220.1277550976081" />
+      <entry key="M30" value="425.17781873198123" />
+      <entry key="H1" value="709.7002021418414" />
+      <entry key="H2" value="1016.7224895349756" />
+      <entry key="H4" value="1340.2445821832398" />
+      <entry key="D1" value="2946.780870160545" />
+      <entry key="W1" value="4371.598935460044" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0" />
+      <entry key="S2" value="1.0000000000096367" />
+      <entry key="S5" value="1.000042231336516" />
+      <entry key="S10" value="1.0087038800455959" />
+      <entry key="S30" value="1.4130044326146982" />
+      <entry key="S60" value="2.3153441887967614" />
+      <entry key="M2" value="4.204176171663509" />
+      <entry key="M5" value="11.967420280856274" />
+      <entry key="M10" value="25.11876791706692" />
+      <entry key="M15" value="35.213828189717724" />
+      <entry key="M30" value="56.56460599044767" />
+      <entry key="H1" value="87.90808150909581" />
+      <entry key="H2" value="127.35755500375468" />
+      <entry key="H4" value="173.86850046935743" />
+      <entry key="D1" value="411.79813444056106" />
+      <entry key="W1" value="637.0284029402721" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="0.0015786358805568296" />
+      <entry key="MS500" value="0.38953182480593745" />
+      <entry key="S2" value="3.072889742564973" />
+      <entry key="S5" value="5.728845917127529" />
+      <entry key="S10" value="7.175259938731006" />
+      <entry key="S30" value="10.082584981352008" />
+      <entry key="S60" value="17.013726789921257" />
+      <entry key="M2" value="34.95473182090802" />
+      <entry key="M5" value="86.4130714583051" />
+      <entry key="M10" value="169.61424938535427" />
+      <entry key="M15" value="255.22560504803" />
+      <entry key="M30" value="481.6488750312544" />
+      <entry key="H1" value="797.5349252180108" />
+      <entry key="H2" value="1144.0268103986136" />
+      <entry key="H4" value="1514.0774272984186" />
+      <entry key="D1" value="3358.5663741037215" />
+      <entry key="W1" value="5008.624640826112" />
+    </decayedShown>
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 4
+}</component>
+  <component name="ProjectId" id="3NEiFW5uTneQuDIM4l3ls5UjxEl" />
+  <component name="ProjectLevelVcsManager">
+    <ConfirmationsSetting value="2" id="Add" />
+  </component>
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;dec-13-try&quot;,
+    &quot;javascript.preferred.runtime.type.id&quot;: &quot;node&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;settings.typescriptcompiler&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;/Users/recorder/projects/pulsehub/backend/node_modules/typescript/lib&quot;
+  }
+}</component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-js-predefined-d6986cc7102b-9f26556bf277-JavaScript-WS-263.8311.213" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="ca7781c6-81ec-4a17-b3f8-f7a908e44a2b" name="Changes" comment="" />
+      <created>1796818524063</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1796818524063</updated>
+      <workItem from="1796818525173" duration="3310000" />
+      <workItem from="1796907256265" duration="42000" />
+      <workItem from="1796907875017" duration="3727000" />
+      <workItem from="1797019182595" duration="779000" />
+      <workItem from="1797020405223" duration="1554000" />
+      <workItem from="1797022375727" duration="1262000" />
+      <workItem from="1797023643721" duration="18218000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+</project>

@@ -1,9 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
+import {
+  AdapterParams, IngestedEvent,
+  IngestionAdapter,
+  SourceType, uniqueEventId
+} from "@/modules/data-integration/adapters/ingestion-adapter.interface";
 
 @Injectable()
-export class ShopifyAdapterService {
+export class ShopifyAdapterService implements IngestionAdapter {
+  readonly sourceType: SourceType = 'shopify';
   constructor(private configService: ConfigService) {}
 
   async testConnection(config: any): Promise<{ success: boolean; message: string }> {
@@ -47,7 +53,7 @@ export class ShopifyAdapterService {
     }
   }
 
-  async fetchEvents(config: any): Promise<any[]> {
+  async fetchEvents({ config } :AdapterParams): Promise<IngestedEvent[]> {
     try {
       const { shopDomain, accessToken } = config;
       const events = [];
@@ -158,7 +164,11 @@ export class ShopifyAdapterService {
         }
       }
 
-      return events;
+      return events.map(event => ({
+        ...event,
+        source: this.sourceType,
+        externalEventId: uniqueEventId(event, 'orderId', 'customerId', 'productId', 'updatedAt')
+      }));
     } catch (error) {
       console.error('Error fetching Shopify events:', error);
       throw new Error('Failed to fetch Shopify events');

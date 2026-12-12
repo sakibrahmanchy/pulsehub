@@ -4,9 +4,15 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import axios from 'axios';
 import { OAuthSession } from '../../../entities/oauth-session.entity';
+import {
+  AdapterParams, IngestedEvent,
+  IngestionAdapter,
+  SourceType, uniqueEventId
+} from "@/modules/data-integration/adapters/ingestion-adapter.interface";
 
 @Injectable()
-export class GTMAdapterService {
+export class GTMAdapterService implements IngestionAdapter {
+  sourceType: SourceType = 'gtm';
   constructor(
     private configService: ConfigService,
     @InjectRepository(OAuthSession)
@@ -153,8 +159,9 @@ export class GTMAdapterService {
     }
   }
 
-  async fetchEvents(userId: string, containerid: string): Promise<any[]> {
+  async fetchEvents({ userId, config } :AdapterParams): Promise<IngestedEvent[]> {
     try {
+      const containerid = config?.containerId;
       // Get user's stored GTM OAuth session
       const oauthSession = await this.oauthSessionRepository.findOne({
         where: { userId, source: 'gtm', status: 'active' },
@@ -343,7 +350,11 @@ export class GTMAdapterService {
         }
       }
 
-      return events;
+      return events.map(event => ({
+        ...event,
+        source: this.sourceType,
+        externalEventId: uniqueEventId(event, 'tagId', 'triggerId', 'variableId', 'fingerprint')
+      }));
     } catch (error) {
       console.error('Error fetching GTM events:', (error));
       throw new Error('Failed to fetch GTM events');

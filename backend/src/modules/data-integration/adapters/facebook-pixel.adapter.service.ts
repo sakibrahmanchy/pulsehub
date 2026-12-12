@@ -1,9 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
+import {
+  AdapterParams, IngestedEvent,
+  IngestionAdapter,
+  SourceType, uniqueEventId
+} from "@/modules/data-integration/adapters/ingestion-adapter.interface";
 
 @Injectable()
-export class FacebookPixelAdapterService {
+export class FacebookPixelAdapterService implements IngestionAdapter {
+  sourceType: SourceType = 'facebook_pixel';
   constructor(private configService: ConfigService) {}
 
   async testConnection(config: any): Promise<{ success: boolean; message: string }> {
@@ -48,7 +54,7 @@ export class FacebookPixelAdapterService {
     }
   }
 
-  async fetchEvents(config: any): Promise<any[]> {
+  async fetchEvents({ config } :AdapterParams): Promise<IngestedEvent[]> {
     try {
       const { pixelId, accessToken } = config;
 
@@ -83,7 +89,11 @@ export class FacebookPixelAdapterService {
         }
       }
 
-      return events;
+      return events.map(event => ({
+        ...event,
+        source: this.sourceType,
+        externalEventId: uniqueEventId(event, 'eventName', 'eventId')
+      }));
     } catch (error) {
       console.error('Error fetching Facebook Pixel events:', error);
       throw new Error('Failed to fetch Facebook Pixel events');
