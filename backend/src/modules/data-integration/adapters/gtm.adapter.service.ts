@@ -153,142 +153,45 @@ export class GTMAdapterService {
     }
   }
 
-  async fetchEvents(userId: string, containerid: string): Promise<any[]> {
-    try {
-      // Get user's stored GTM OAuth session
-      const oauthSession = await this.oauthSessionRepository.findOne({
-        where: { userId, source: 'gtm', status: 'active' },
-      });
-
-      if (!oauthSession) {
-        throw new Error('GTM account not connected');
-      }
-
-      const accessToken = await this.getValidAccessToken(oauthSession);
-
-    //   // First get accounts
-    //   const accountsResponse = await axios.get(
-    //     `https://www.googleapis.com/tagmanager/v2/accounts`,
-    //     {
-    //       headers: {
-    //         Authorization: `Bearer ${accessToken}`,
-    //       },
-    //     }
-    //   );
-
-    //   console.log({
-    //     accountsResponse: accountsResponse.data.account
-    //   })
-
-    //   if (!accountsResponse.data?.account || accountsResponse.data.account.length === 0) {
-    //     throw new Error('No GTM accounts found');
-    //   }
-
-    //   // Use the first account
-    //   const accountId = accountsResponse.data.account[0].accountId;
-    //   const containersResponse = await axios.get(
-    //     `https://www.googleapis.com/tagmanager/v2/accounts/${accountId}/containers`,
-    //     {
-    //       headers: {
-    //         Authorization: `Bearer ${accessToken}`,
-    //       },
-    //     }
-    //   );
-
-    //   console.log({
-    //     res: JSON.stringify(containersResponse.data)
-    //   })
-
-      // Handle container ID resolution
-    //   if (!containerId) {
-    //     // Use the first container if no specific container requested
-    //     if (containersResponse.data?.container && containersResponse.data.container.length > 0) {
-    //       containerId = containersResponse.data.container[0].containerId;
-    //     } else {
-    //       throw new Error('No GTM containers found');
-    //     }
-    //   } else {
-        // If containerId is provided (like "GTM-WFD9M4V7"), find the numeric container ID
-    // let containerId = null;
-    // if (containersResponse.data?.container) {
-    //    containerId = containersResponse?.data?.container[0]?.containerId;
-    // } else {
-    //     throw new Error('No GTM containers found');
-    // }
-
-    // console.log({
-    //     containerId
-    // })
+  private async getWorkspace(userId: string, containerid: string): Promise<{ accessToken: string; workspaceUrl: string }> {
+    const oauthSession = await this.oauthSessionRepository.findOne({
+      where: { userId, source: 'gtm', status: 'active' },
+    });
+    if (!oauthSession) {
+      throw new Error('GTM account not connected');
+    }
+    const accessToken = await this.getValidAccessToken(oauthSession);
 
     const containerInfo = await this.fetchContainerInfo(accessToken, containerid);
     if (!containerInfo) {
-        throw new Error("Container not found");
+      throw new Error('Container not found');
     }
-
-    const containerId = containerInfo.containerId;
-    const accountId = containerInfo.accountId;
-    
-    console.log({
-        containerId,
-        accountId
-    })
-      // Fetch GTM container data
-    //   const containerResponse = await axios.get(
-    //     `https://www.googleapis.com/tagmanager/v2/accounts/${accountId}/containers/${containerId}`,
-    //     {
-    //       headers: {
-    //         Authorization: `Bearer ${accessToken}`,
-    //       },
-    //     }
-    //   );
-
-    // get workspace
+    const { containerId, accountId } = containerInfo;
 
     const workspace = await this.fetchWorkSpace(accessToken, containerId, accountId);
     if (!workspace) {
-        throw new Error("Workspace not found");
+      throw new Error('Workspace not found');
     }
 
-    const workspaceUrl = `https://www.googleapis.com/tagmanager/v2/accounts/${accountId}/containers/${containerId}/workspaces/${workspace.workspaceId}`;
-      // Fetch tags, triggers, and variables
+    return {
+      accessToken,
+      workspaceUrl: `https://www.googleapis.com/tagmanager/v2/accounts/${accountId}/containers/${containerId}/workspaces/${workspace.workspaceId}`,
+    };
+  }
+
+  async fetchEvents(userId: string, containerid: string): Promise<any[]> {
+    try {
+      const { accessToken, workspaceUrl } = await this.getWorkspace(userId, containerid);
+      const headers = { Authorization: `Bearer ${accessToken}` };
+
       const [tagsResponse, triggersResponse, variablesResponse] = await Promise.all([
-        axios.get(
-          `${workspaceUrl}/tags`,
-          {
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-            },
-          }
-        ),
-        axios.get(
-          `${workspaceUrl}/triggers`,
-          {
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-            },
-          }
-        ),
-        axios.get(
-          `${workspaceUrl}/variables`,
-          {
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-            },
-          }
-        ),
+        axios.get(`${workspaceUrl}/tags`, { headers }),
+        axios.get(`${workspaceUrl}/triggers`, { headers }),
+        axios.get(`${workspaceUrl}/variables`, { headers }),
       ]);
 
-      console.log({
-        tagsResponse: tagsResponse.data.tag,
-        triggersResponse: triggersResponse.data.trigger,
-        variablesResponse: variablesResponse.data.variable
-      })
-
-
-      // Transform GTM data into events
       const events = [];
 
-      // Process tags as events
       if (tagsResponse.data?.tag) {
         for (const tag of tagsResponse.data.tag) {
           events.push({
@@ -308,7 +211,6 @@ export class GTMAdapterService {
         }
       }
 
-      // Process triggers as events
       if (triggersResponse.data?.trigger) {
         for (const trigger of triggersResponse.data.trigger) {
           events.push({
@@ -326,7 +228,6 @@ export class GTMAdapterService {
         }
       }
 
-      // Process variables as events
       if (variablesResponse.data?.variable) {
         for (const variable of variablesResponse.data.variable) {
           events.push({
@@ -345,7 +246,7 @@ export class GTMAdapterService {
 
       return events;
     } catch (error) {
-      console.error('Error fetching GTM events:', (error));
+      console.error('Error fetching GTM events:', error);
       throw new Error('Failed to fetch GTM events');
     }
   }
